@@ -82,7 +82,7 @@
   tx.textAlign = "center";
   tx.textBaseline = "middle";
   tx.fillText("👍", 48, 52);
-  const sparks = ["#ffc531", "#ffffff", "#ffe07a", "#7ad1ff"];
+  const sparks = ["#ffc531", "#0b1220", "#ffe07a"];
 
   function frame() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

@@ -161,7 +161,7 @@
     for (const c of coins) {
       ctx.save();
       ctx.translate(c.x, c.y);
-      ctx.fillStyle = "rgba(5, 20, 80, .22)";
+      ctx.fillStyle = "rgba(11, 18, 32, .13)";
       ctx.beginPath();
       ctx.arc(3, 6, c.r, 0, Math.PI * 2);
       ctx.fill();
@@ -234,7 +234,7 @@
   function start(img) {
     makeSprites(img);
     resize();
-    const n = Math.round(Math.max(18, Math.min(50, W / 28)));
+    const n = Math.round(Math.max(14, Math.min(38, W / 38)));
     for (let i = 0; i < n; i++) add(rand(40, W - 40), -rand(60, H * 1.6), rand(-2, 2), 0);
     if (calm) {
       for (let i = 0; i < 900; i++) step(); // settle instantly, no animation
