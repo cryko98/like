@@ -56,6 +56,31 @@
     say();
   });
 
+  /* ---------- chosen PFP ---------- */
+  let picked = { title: "the original", src: SITE.pfp };
+  function choosePfp(g) {
+    picked = g;
+    $("brandPfp").src = g.src;
+    document.querySelectorAll(".tile").forEach((t) => t.classList.toggle("is-picked", t.querySelector("img").getAttribute("src") === g.src));
+    const card = $("brandPfp").getBoundingClientRect();
+    if (card.top < 0 || card.bottom > innerHeight) $("brandPfp").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+  }
+  async function save(g) {
+    try {
+      const res = await fetch(g.src);
+      if (!res.ok) throw new Error(res.status);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(await res.blob());
+      a.download = "thumbsup-" + g.src.split("/").pop().split("--").pop();
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      toast("Saved 👍");
+    } catch {
+      window.open(g.src, "_blank", "noopener");
+    }
+  }
+  $("savePfp").addEventListener("click", () => save(picked));
+
   /* ---------- gallery ---------- */
   const state = { tab: "pfps", q: "" };
   let visible = [];
@@ -76,7 +101,9 @@
       const cap = document.createElement("span");
       cap.textContent = g.title;
       b.append(img, cap);
-      b.addEventListener("click", () => openLightbox(i));
+      // a PFP goes into the profile card, ready to save; memes keep their shape, so they open large
+      if (g.src === picked.src) b.classList.add("is-picked");
+      b.addEventListener("click", () => (g.tab === "pfps" ? choosePfp(g) : openLightbox(i)));
       grid.appendChild(b);
     });
     $("gridCount").textContent = visible.length + (visible.length === 1 ? " picture" : " pictures");
@@ -100,7 +127,9 @@
   });
   $("randomBtn").addEventListener("click", () => {
     if (!visible.length) return;
-    const tile = pick([...$("grid").children]);
+    const i = Math.floor(Math.random() * visible.length);
+    const tile = $("grid").children[i];
+    if (state.tab === "pfps") return choosePfp(visible[i]);
     tile.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
     tile.classList.add("flash");
     setTimeout(() => tile.classList.remove("flash"), 1300);
@@ -128,21 +157,7 @@
     if (e.key === "ArrowRight") openLightbox(lbIndex + 1);
   });
 
-  $("lbDownload").addEventListener("click", async () => {
-    const g = visible[lbIndex];
-    try {
-      const res = await fetch(g.src);
-      if (!res.ok) throw new Error(res.status);
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(await res.blob());
-      a.download = "thumbsup-" + g.src.split("/").pop().split("--").pop();
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      toast("Saved 👍");
-    } catch {
-      window.open(g.src, "_blank", "noopener");
-    }
-  });
+  $("lbDownload").addEventListener("click", () => save(visible[lbIndex]));
 
   /* ---------- community uploads ---------- */
   const API = "/api/uploads";
