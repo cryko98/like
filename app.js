@@ -39,8 +39,8 @@
 
   function tick() {
     const d = new Date();
-    $("clock").textContent = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-    $("date").textContent = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    $("clock").textContent = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+    $("date").textContent = d.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" });
   }
   tick();
   setInterval(tick, 10000);
