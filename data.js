@@ -9,7 +9,6 @@ window.SITE = {
 // tab: "pfps" | "memes"
 window.GALLERY = [
   { tab: "pfps", title: "the original", src: "assets/pfp.jpg" },
-  { tab: "pfps", title: "thumbs up", src: "assets/thumbs-up.jpg" },
 ];
 
 // Little notes from dad shown next to the cat and in the bottom bar.
