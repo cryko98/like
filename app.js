@@ -1,5 +1,6 @@
 (() => {
-  const { SITE, CATEGORIES, GALLERY, DAD_QUOTES } = window;
+  const { SITE, CATEGORIES, DAD_QUOTES } = window;
+  const GALLERY = window.GALLERY.slice(); // built-in pictures; community uploads get added below
   const $ = (id) => document.getElementById(id);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -132,10 +133,10 @@
   document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => setTab(t.dataset.tab)));
   function setTab(tab) {
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-on", t.dataset.tab === tab));
-    const isMaker = tab === "maker";
-    $("makerView").hidden = !isMaker;
-    $("galleryView").hidden = isMaker;
-    if (isMaker) return draw();
+    const isUpload = tab === "upload";
+    $("uploadView").hidden = !isUpload;
+    $("galleryView").hidden = isUpload;
+    if (isUpload) return;
     state.tab = tab;
     state.cat = "all";
     render();
@@ -161,6 +162,7 @@
     $("lbImg").src = g.src;
     $("lbImg").alt = g.title;
     $("lbTitle").textContent = g.title;
+    $("lbDelete").hidden = !(g.at && adminToken);
     $("lightbox").hidden = false;
   }
   const closeLightbox = () => ($("lightbox").hidden = true);
@@ -187,209 +189,152 @@
     try {
       const res = await fetch(g.src);
       if (!res.ok) throw new Error(res.status);
-      saveBlob(await res.blob(), g.src.split("/").pop());
+      saveBlob(await res.blob(), "thumbsup-" + g.src.split("/").pop().split("--").pop());
       toast("Saved 👍");
     } catch {
       window.open(g.src, "_blank", "noopener");
     }
   });
-  $("lbMaker").addEventListener("click", () => {
-    loadBg(visible[lbIndex].src);
-    closeLightbox();
-    setTab("maker");
-  });
 
-  /* ---------- pfp maker ---------- */
-  const canvas = $("canvas");
-  const ctx = canvas.getContext("2d");
-  const SIZE = canvas.width;
-  const maker = { bg: null, zoom: 1, ox: 0, oy: 0, stickers: [], sel: -1 };
-  const STICKERS = [
-    { kind: "emoji", text: "👍" }, { kind: "emoji", text: "⭐" },
-    { kind: "emoji", text: "🕶️" }, { kind: "emoji", text: "🧢" },
-    { kind: "stamp", text: "DAD APPROVED" }, { kind: "stamp", text: "LOCK IN" },
-  ];
-  STICKERS.forEach((s) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "pill " + (s.kind === "stamp" ? "stamp" : "emoji");
-    b.textContent = s.text;
-    b.addEventListener("click", () => addSticker(s));
-    $("stickers").appendChild(b);
-  });
 
-  function loadBg(src) {
-    const img = new Image();
-    img.onload = () => {
-      maker.bg = img;
-      maker.zoom = 1;
-      maker.ox = maker.oy = 0;
-      $("zoom").value = 1;
-      draw();
-    };
-    img.src = src;
-  }
-  function addSticker(s, x = SIZE / 2, y = SIZE / 2) {
-    maker.stickers.push({ ...s, x, y, size: s.kind === "stamp" ? 300 : 260, rot: s.kind === "stamp" ? -12 : 0 });
-    select(maker.stickers.length - 1);
-  }
-  function select(i) {
-    maker.sel = i;
-    const s = maker.stickers[i];
-    if (s) {
-      $("stSize").value = s.size;
-      $("stRot").value = s.rot;
-    }
-    draw();
-  }
+  /* ---------- community uploads ---------- */
+  const API = "/api/uploads";
+  const asItem = (u) => ({ ...u, cat: "community" });
 
-  // half-width / half-height of a sticker's box, in canvas px
-  function extent(s) {
-    if (s.kind === "emoji") return [s.size * 0.55, s.size * 0.55];
-    const fs = s.size * 0.24;
-    ctx.font = `700 ${fs}px Onest, sans-serif`;
-    return [ctx.measureText(s.text).width / 2 + fs * 0.7, fs * 0.95];
-  }
-  function rounded(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
+  fetch(API)
+    .then((r) => (r.ok ? r.json() : []))
+    .then((items) => {
+      if (!Array.isArray(items) || !items.length) return;
+      GALLERY.push(...items.map(asItem));
+      render();
+    })
+    .catch(() => {}); // no backend (e.g. opened as a plain file): built-in pictures only
 
-  function draw(forExport = false) {
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = "#eef1f5";
-    ctx.fillRect(0, 0, SIZE, SIZE);
-    if (maker.bg) {
-      const k = Math.max(SIZE / maker.bg.width, SIZE / maker.bg.height) * maker.zoom;
-      const w = maker.bg.width * k, h = maker.bg.height * k;
-      const mx = (w - SIZE) / 2, my = (h - SIZE) / 2;
-      maker.ox = Math.max(-mx, Math.min(mx, maker.ox));
-      maker.oy = Math.max(-my, Math.min(my, maker.oy));
-      ctx.drawImage(maker.bg, -mx + maker.ox, -my + maker.oy, w, h);
-    }
-    maker.stickers.forEach((s, i) => {
-      const [hw, hh] = extent(s);
-      ctx.save();
-      ctx.translate(s.x, s.y);
-      ctx.rotate((s.rot * Math.PI) / 180);
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      if (s.kind === "emoji") {
-        ctx.font = `${s.size}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
-        ctx.fillText(s.text, 0, s.size * 0.06);
-      } else {
-        const fs = s.size * 0.24;
-        ctx.fillStyle = "#ffcf4a";
-        rounded(-hw, -hh, hw * 2, hh * 2, hh);
-        ctx.fill();
-        ctx.lineWidth = fs * 0.12;
-        ctx.strokeStyle = "#fff";
-        ctx.stroke();
-        ctx.fillStyle = "#2c3340";
-        ctx.font = `700 ${fs}px Onest, sans-serif`;
-        ctx.fillText(s.text, 0, fs * 0.05);
-      }
-      if (!forExport && i === maker.sel) {
-        ctx.setLineDash([12, 10]);
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "#2f8cf0";
-        ctx.strokeRect(-hw - 10, -hh - 10, hw * 2 + 20, hh * 2 + 20);
-      }
-      ctx.restore();
-    });
-  }
+  const up = { file: null, dest: "pfps", blob: null, busy: false };
 
-  function hit(px, py) {
-    for (let i = maker.stickers.length - 1; i >= 0; i--) {
-      const s = maker.stickers[i];
-      const a = (-s.rot * Math.PI) / 180;
-      const dx = px - s.x, dy = py - s.y;
-      const lx = dx * Math.cos(a) - dy * Math.sin(a);
-      const ly = dx * Math.sin(a) + dy * Math.cos(a);
-      const [hw, hh] = extent(s);
-      if (Math.abs(lx) <= hw && Math.abs(ly) <= hh) return i;
-    }
-    return -1;
-  }
-
-  let drag = null;
-  const toCanvas = (e) => {
-    const r = canvas.getBoundingClientRect();
-    const k = SIZE / r.width;
-    return [(e.clientX - r.left) * k, (e.clientY - r.top) * k];
-  };
-  canvas.addEventListener("pointerdown", (e) => {
-    const [x, y] = toCanvas(e);
-    const i = hit(x, y);
-    select(i);
-    drag = { i, x, y };
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    const [x, y] = toCanvas(e);
-    const dx = x - drag.x, dy = y - drag.y;
-    drag.x = x;
-    drag.y = y;
-    if (drag.i >= 0) {
-      const s = maker.stickers[drag.i];
-      s.x = Math.max(0, Math.min(SIZE, s.x + dx));
-      s.y = Math.max(0, Math.min(SIZE, s.y + dy));
+  // Resize in the browser: PFPs become a 1024px square, memes keep their shape (max 1600px).
+  // Re-encoding also drops location and camera data from the photo.
+  async function prepare() {
+    if (!up.file) return;
+    const img = await createImageBitmap(up.file);
+    let sx = 0, sy = 0, sw = img.width, sh = img.height, w, h;
+    if (up.dest === "pfps") {
+      sw = sh = Math.min(img.width, img.height);
+      sx = (img.width - sw) / 2;
+      sy = (img.height - sh) / 2;
+      w = h = Math.min(1024, sw);
     } else {
-      maker.ox += dx;
-      maker.oy += dy;
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      w = Math.round(img.width * k);
+      h = Math.round(img.height * k);
     }
-    draw();
-  });
-  ["pointerup", "pointercancel"].forEach((ev) => canvas.addEventListener(ev, () => (drag = null)));
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const cx = c.getContext("2d");
+    cx.fillStyle = "#fff";
+    cx.fillRect(0, 0, w, h);
+    cx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    up.blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.88));
+    const preview = $("preview");
+    if (preview.src) URL.revokeObjectURL(preview.src);
+    preview.src = URL.createObjectURL(up.blob);
+    preview.hidden = false;
+    $("dropText").hidden = true;
+    $("uploadBtn").disabled = false;
+  }
 
-  $("zoom").addEventListener("input", (e) => {
-    maker.zoom = Number(e.target.value);
-    draw();
-  });
-  const onSel = (fn) => (e) => {
-    const s = maker.stickers[maker.sel];
-    if (s) {
-      fn(s, Number(e.target.value));
-      draw();
+  async function choose(file) {
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return toast("Only JPG, PNG or WebP pictures");
+    up.file = file;
+    try {
+      await prepare();
+    } catch {
+      up.file = up.blob = null;
+      toast("Couldn't read that picture");
     }
-  };
-  $("stSize").addEventListener("input", onSel((s, v) => (s.size = v)));
-  $("stRot").addEventListener("input", onSel((s, v) => (s.rot = v)));
-  $("stDelete").addEventListener("click", () => {
-    if (maker.sel < 0) return toast("Tap a sticker first");
-    maker.stickers.splice(maker.sel, 1);
-    select(-1);
-  });
-  $("stClear").addEventListener("click", () => {
-    maker.stickers = [];
-    select(-1);
-  });
-  $("useCat").addEventListener("click", () => loadBg(SITE.pfp));
+  }
+
   $("file").addEventListener("change", (e) => {
-    const f = e.target.files[0];
-    if (f) loadBg(URL.createObjectURL(f));
+    choose(e.target.files[0]);
     e.target.value = "";
   });
-  $("download").addEventListener("click", () => {
-    draw(true);
-    canvas.toBlob((blob) => {
-      draw();
-      if (!blob) return toast("Couldn't export that picture");
-      saveBlob(blob, "thumbsup-pfp.png");
-      toast("Saved 👍");
-    }, "image/png");
+  const drop = $("drop");
+  ["dragenter", "dragover"].forEach((ev) =>
+    drop.addEventListener(ev, (e) => {
+      e.preventDefault();
+      drop.classList.add("is-over");
+    })
+  );
+  ["dragleave", "drop"].forEach((ev) =>
+    drop.addEventListener(ev, (e) => {
+      e.preventDefault();
+      drop.classList.remove("is-over");
+    })
+  );
+  drop.addEventListener("drop", (e) => choose(e.dataTransfer.files[0]));
+
+  document.querySelectorAll("[data-dest]").forEach((b) =>
+    b.addEventListener("click", () => {
+      up.dest = b.dataset.dest;
+      document.querySelectorAll("[data-dest]").forEach((x) => x.classList.toggle("is-on", x === b));
+      $("destNote").textContent = up.dest === "pfps" ? "PFPs are cropped to a square." : "Memes keep their shape.";
+      prepare().catch(() => {});
+    })
+  );
+
+  $("uploadBtn").addEventListener("click", async () => {
+    if (!up.blob || up.busy) return;
+    up.busy = true;
+    const btn = $("uploadBtn");
+    btn.disabled = true;
+    btn.textContent = "Uploading…";
+    try {
+      const qs = new URLSearchParams({ tab: up.dest, title: $("title").value.trim() });
+      const res = await fetch(API + "?" + qs, { method: "POST", headers: { "content-type": "image/jpeg" }, body: up.blob });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Upload failed. Try again.");
+      GALLERY.unshift(asItem(data));
+      up.file = up.blob = null;
+      $("preview").hidden = true;
+      $("dropText").hidden = false;
+      $("title").value = "";
+      setTab(data.tab);
+      state.cat = "community";
+      render();
+      toast("It's up 👍");
+    } catch (err) {
+      toast(err.message);
+      btn.disabled = false;
+    } finally {
+      up.busy = false;
+      btn.textContent = "Upload 👍";
+    }
   });
 
-  loadBg(SITE.pfp);
-  addSticker(STICKERS[4], SIZE * 0.66, SIZE * 0.86);
-  maker.sel = -1;
-  document.fonts && document.fonts.ready.then(() => draw());
+  /* ---------- admin: open the site with #admin to remove uploads ---------- */
+  let adminToken = sessionStorage.getItem("adminToken") || "";
+  if (location.hash === "#admin" && !adminToken) {
+    adminToken = (prompt("Admin token") || "").trim();
+    if (adminToken) sessionStorage.setItem("adminToken", adminToken);
+  }
+  $("lbDelete").addEventListener("click", async () => {
+    const g = visible[lbIndex];
+    if (!confirm("Remove this picture for everyone?")) return;
+    const res = await fetch(API + "?" + new URLSearchParams({ url: g.src }), {
+      method: "DELETE",
+      headers: { "x-admin-token": adminToken },
+    });
+    if (!res.ok) {
+      if (res.status === 401) sessionStorage.removeItem("adminToken");
+      return toast(res.status === 401 ? "Wrong admin token" : "Couldn't remove it");
+    }
+    GALLERY.splice(GALLERY.indexOf(g), 1);
+    closeLightbox();
+    render();
+    toast("Removed");
+  });
 
   render();
 })();

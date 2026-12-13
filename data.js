@@ -12,6 +12,7 @@ window.CATEGORIES = [
   { id: "mood", label: "Mood" },
   { id: "trenches", label: "Trenches" },
   { id: "lockin", label: "Lock in" },
+  { id: "community", label: "Community" }, // everything people upload lands here
 ];
 
 // tab: "pfps" | "memes"   ·   cat: an id from CATEGORIES

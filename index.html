@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f7f9">
 <title>thumbs up 👍 — your dad's favorite coin</title>
-<meta name="description" content="thumbs up 👍 — your dad's favorite coin. PFPs, memes and a PFP maker.">
+<meta name="description" content="thumbs up 👍 — your dad's favorite coin. PFPs and memes — add your own.">
 <meta property="og:title" content="thumbs up 👍">
 <meta property="og:description" content="your dad's favorite coin 👍">
 <meta property="og:image" content="https://pbs.twimg.com/profile_banners/2129699179119185920/1796859586/1500x500">
@@ -49,7 +49,7 @@
   <div class="tabs" role="tablist">
     <button class="tab is-on" role="tab" data-tab="pfps" type="button">PFPs</button>
     <button class="tab" role="tab" data-tab="memes" type="button">Memes</button>
-    <button class="tab" role="tab" data-tab="maker" type="button">PFP Maker</button>
+    <button class="tab" role="tab" data-tab="upload" type="button">Upload</button>
   </div>
 
   <div id="galleryView">
@@ -75,33 +75,32 @@
     </section>
   </div>
 
-  <section class="panel" id="makerView" hidden>
+  <section class="panel" id="uploadView" hidden>
     <div class="panel-head">
-      <h2><i class="dot"></i>Make your own</h2>
-      <span class="eyebrow">drag to move · download when happy</span>
+      <h2><i class="dot"></i>Add yours</h2>
+      <span class="eyebrow">shows up for everyone right away</span>
     </div>
-    <div class="maker">
-      <canvas id="canvas" width="1024" height="1024"></canvas>
+    <div class="upload">
+      <label class="drop" id="drop">
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <img id="preview" alt="Your picture" hidden>
+        <span id="dropText"><b>Drop a picture here</b>or tap to choose · JPG, PNG or WebP</span>
+      </label>
       <div class="controls">
         <div class="group">
-          <span class="eyebrow">Picture</span>
-          <div class="pills">
-            <label class="pill sun">Upload yours<input id="file" type="file" accept="image/*" hidden></label>
-            <button class="pill" id="useCat" type="button">Use the cat</button>
+          <span class="eyebrow">Where does it go?</span>
+          <div class="pills" id="destPills">
+            <button class="pill is-on" type="button" data-dest="pfps">PFPs</button>
+            <button class="pill" type="button" data-dest="memes">Memes</button>
           </div>
-          <label class="slider">Zoom <input id="zoom" type="range" min="1" max="3" step="0.01" value="1"></label>
+          <small class="note" id="destNote">PFPs are cropped to a square.</small>
         </div>
-        <div class="group">
-          <span class="eyebrow">Stickers</span>
-          <div class="pills" id="stickers"></div>
-          <label class="slider">Size <input id="stSize" type="range" min="60" max="700" step="1" value="260"></label>
-          <label class="slider">Tilt <input id="stRot" type="range" min="-180" max="180" step="1" value="-12"></label>
-          <div class="pills">
-            <button class="pill" id="stDelete" type="button">Remove</button>
-            <button class="pill" id="stClear" type="button">Clear all</button>
-          </div>
-        </div>
-        <button class="pill blue big" id="download" type="button">Download PFP 👍</button>
+        <label class="group">
+          <span class="eyebrow">Name · optional</span>
+          <input class="field" id="title" type="text" maxlength="40" placeholder="thumbs up" autocomplete="off">
+        </label>
+        <button class="pill blue big" id="uploadBtn" type="button" disabled>Upload 👍</button>
+        <small class="note">Keep it friendly — anything nasty gets removed.</small>
       </div>
     </div>
   </section>
@@ -133,7 +132,7 @@
       <div class="pills">
         <button class="pill" id="lbPrev" type="button" aria-label="Previous">←</button>
         <button class="pill" id="lbNext" type="button" aria-label="Next">→</button>
-        <button class="pill" id="lbMaker" type="button">Edit</button>
+        <button class="pill" id="lbDelete" type="button" hidden>Delete</button>
         <button class="pill blue" id="lbDownload" type="button">Save</button>
         <button class="pill" id="lbClose" type="button">Close</button>
       </div>
