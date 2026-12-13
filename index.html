@@ -3,85 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f4ef">
-<title>thumbs up 👍 — your dad's favorite coin</title>
+<meta name="theme-color" content="#f4f1ea">
+<title>thumbs up 👍 — PFP Channel</title>
 <meta name="description" content="thumbs up 👍 — your dad's favorite coin. PFPs and memes — add your own.">
 <link rel="canonical" href="https://www.thumbspfps.fun/">
 <meta property="og:url" content="https://www.thumbspfps.fun/">
-<meta property="og:title" content="thumbs up 👍">
+<meta property="og:title" content="thumbs up 👍 — PFP Channel">
 <meta property="og:description" content="your dad's favorite coin 👍">
 <meta property="og:image" content="https://www.thumbspfps.fun/assets/banner.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/pfp.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<section class="hero" id="hero">
+<div class="page">
   <header class="top">
     <a class="brand" href="#">
       <img id="brandPfp" alt="">
-      <span>thumbs up</span>
+      <span>
+        <strong>thumbs up</strong>
+        <small>PFP Channel · your dad's favorite coin</small>
+      </span>
     </a>
     <nav>
-      <a id="linkX" target="_blank" rel="noopener">𝕏</a>
-      <a id="linkTiktok" target="_blank" rel="noopener">TikTok</a>
-      <a id="linkChart" target="_blank" rel="noopener">Chart</a>
+      <a class="pill" id="linkChart" target="_blank" rel="noopener">Chart ↗</a>
+      <a class="pill gold" id="linkBuy" target="_blank" rel="noopener">Buy ↗</a>
     </nav>
   </header>
 
-  <div class="poster">
-    <p class="ask">thoughts on thumbs up coin?</p>
-    <h1 class="wordmark" aria-label="Thumbs up">
-      <span class="line" data-text="THUMBS"></span>
-      <span class="line gold" data-text="UP"></span>
-    </h1>
-  </div>
-
-  <canvas id="coins" aria-hidden="true"></canvas>
-
-  <div class="deck">
-    <p class="tag">your dad's favorite coin</p>
-    <button class="ca" id="caCopy" type="button" aria-label="Copy contract address">
-      <code id="caCode"></code><span>copy</span>
-    </button>
-    <div class="actions">
-      <a class="btn ink" id="linkBuy" target="_blank" rel="noopener">Buy now</a>
-      <button class="btn line" id="smashBtn" type="button">Drop coins</button>
+  <section class="panel ca">
+    <div class="ca-text">
+      <span class="eyebrow">Solana · Contract address</span>
+      <button id="caCopy" type="button" aria-label="Copy contract address">
+        <code id="caCode"></code><span class="copy">copy</span>
+      </button>
     </div>
-    <p class="tally"><b id="smashCount">0</b> thumbs up from you · grab a coin and throw it</p>
-  </div>
-</section>
-
-<main class="sheet" id="gallery">
-  <div class="sheet-head reveal">
-    <h2>Pictures</h2>
-    <div class="bar">
-      <div class="seg" role="tablist">
-        <button class="tab is-on" role="tab" data-tab="pfps" type="button">PFPs</button>
-        <button class="tab" role="tab" data-tab="memes" type="button">Memes</button>
-        <button class="tab" role="tab" data-tab="upload" type="button">Upload</button>
-      </div>
-      <div class="tools" id="tools">
-        <label class="search">
-          <span aria-hidden="true">⌕</span>
-          <input id="search" type="search" placeholder="Search…" autocomplete="off">
-        </label>
-        <button class="btn line small" id="randomBtn" type="button">Random</button>
-      </div>
+    <div class="ca-links">
+      <a class="pill" id="linkX" target="_blank" rel="noopener">𝕏 thumbs up on X ↗</a>
+      <a class="pill" id="linkTiktok" target="_blank" rel="noopener">TikTok ↗</a>
+      <button class="pill tab" data-tab="upload" type="button">↑ Upload</button>
     </div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab big is-on" role="tab" data-tab="pfps" type="button">PFPs</button>
+    <button class="tab big" role="tab" data-tab="memes" type="button">Memes</button>
   </div>
 
-  <div id="galleryView">
-    <p class="count" id="gridCount"></p>
+  <section class="panel tools" id="tools">
+    <label class="search">
+      <span aria-hidden="true">⌕</span>
+      <input id="search" type="search" placeholder="Search pictures…" autocomplete="off">
+    </label>
+    <button class="link" id="randomBtn" type="button">⤨ Random</button>
+  </section>
+
+  <main id="galleryView">
+    <div class="grid-head">
+      <div>
+        <span class="eyebrow">Photo channel</span>
+        <h1 id="gridTitle">PFPs</h1>
+      </div>
+      <span class="count" id="gridCount"></span>
+    </div>
     <div class="grid" id="grid"></div>
     <p class="empty" id="empty" hidden>Nothing here yet.</p>
-  </div>
+  </main>
 
-  <div class="upload" id="uploadView" hidden>
+  <section class="panel upload" id="uploadView" hidden>
     <label class="drop" id="drop">
       <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <img id="preview" alt="Your picture" hidden>
@@ -89,7 +82,7 @@
     </label>
     <div class="controls">
       <div>
-        <h3>Add yours</h3>
+        <h2>Add yours</h2>
         <p class="note">It shows up for everyone right away.</p>
       </div>
       <div class="group">
@@ -104,13 +97,13 @@
         <span class="eyebrow">Name · optional</span>
         <input class="field" id="title" type="text" maxlength="40" placeholder="thumbs up" autocomplete="off">
       </label>
-      <button class="btn ink wide" id="uploadBtn" type="button" disabled>Upload</button>
+      <button class="pill gold wide" id="uploadBtn" type="button" disabled>Upload</button>
       <small class="note">Keep it friendly — anything nasty gets removed.</small>
     </div>
-  </div>
+  </section>
 
-  <footer class="foot">thumbs up is a memecoin made for fun — a cat and a thumb, not financial advice.</footer>
-</main>
+  <footer class="foot">thumbs up is a memecoin made for fun — not financial advice.</footer>
+</div>
 
 <div class="dock">
   <div class="dock-who">
@@ -127,26 +120,23 @@
 </div>
 
 <div class="lightbox" id="lightbox" hidden>
-  <button class="lb-nav prev" id="lbPrev" type="button" aria-label="Previous">←</button>
+  <button class="lb-nav" id="lbPrev" type="button" aria-label="Previous">←</button>
   <figure role="dialog" aria-modal="true" aria-labelledby="lbTitle">
     <img id="lbImg" alt="">
     <figcaption>
       <strong id="lbTitle"></strong>
       <span>
-        <button class="btn white small" id="lbDownload" type="button">Save</button>
-        <button class="btn ghost small" id="lbClose" type="button">Close</button>
+        <button class="pill gold" id="lbDownload" type="button">Save</button>
+        <button class="pill" id="lbClose" type="button">Close</button>
       </span>
     </figcaption>
   </figure>
-  <button class="lb-nav next" id="lbNext" type="button" aria-label="Next">→</button>
+  <button class="lb-nav" id="lbNext" type="button" aria-label="Next">→</button>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<canvas id="fx" aria-hidden="true"></canvas>
 
 <script src="data.js"></script>
-<script src="fx.js"></script>
-<script src="coins.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

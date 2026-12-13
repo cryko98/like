@@ -47,22 +47,13 @@
   setInterval(tick, 10000);
 
   let likes = Number(localStorage.getItem("thumbs") || 0);
-  const showLikes = () => ($("likeCount").textContent = $("smashCount").textContent = likes.toLocaleString("en-US"));
+  const showLikes = () => ($("likeCount").textContent = likes.toLocaleString("en-US"));
   showLikes();
-  function thumb() {
+  $("likeBtn").addEventListener("click", () => {
     likes++;
     localStorage.setItem("thumbs", likes);
     showLikes();
     say();
-  }
-  $("likeBtn").addEventListener("click", (e) => {
-    thumb();
-    const r = e.currentTarget.getBoundingClientRect();
-    window.FX.burst(e.clientX || r.left + r.width / 2, e.clientY || r.top, 16);
-  });
-  $("smashBtn").addEventListener("click", () => {
-    thumb();
-    window.COINS.drop(8); // more coins rain into the hero
   });
 
   /* ---------- gallery ---------- */
@@ -78,7 +69,6 @@
       const b = document.createElement("button");
       b.type = "button";
       b.className = "tile";
-      b.style.animationDelay = Math.min(i, 16) * 45 + "ms";
       const img = document.createElement("img");
       img.loading = "lazy";
       img.src = g.src;
@@ -101,6 +91,7 @@
     $("galleryView").hidden = $("tools").hidden = isUpload;
     if (isUpload) return;
     state.tab = tab;
+    $("gridTitle").textContent = tab === "pfps" ? "PFPs" : "Memes";
     render();
   }
 
@@ -259,7 +250,6 @@
       $("search").value = state.q = "";
       setTab(data.tab);
       toast("It's up 👍");
-      window.FX.burst(innerWidth / 2, innerHeight * 0.75, 45);
     } catch (err) {
       toast(err.message);
       btn.disabled = false;
