@@ -6,7 +6,7 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- static wiring ---------- */
-  $("brandPfp").src = $("dockPfp").src = $("heroPfp").src = SITE.pfp;
+  $("brandPfp").src = $("dockPfp").src = SITE.pfp;
   $("caCode").textContent = SITE.ca;
   $("linkX").href = SITE.x;
   $("linkTiktok").href = SITE.tiktok;
@@ -35,7 +35,7 @@
   const hour = new Date().getHours();
   $("dockQuote").textContent =
     (hour < 5 ? "up late" : hour < 12 ? "good morning" : hour < 18 ? "good afternoon" : "good evening") + " 👍";
-  const say = () => ($("dockQuote").textContent = $("heroQuote").textContent = pick(DAD_QUOTES));
+  const say = () => ($("dockQuote").textContent = pick(DAD_QUOTES));
   setInterval(say, 7000);
 
   function tick() {
@@ -49,20 +49,21 @@
   let likes = Number(localStorage.getItem("thumbs") || 0);
   const showLikes = () => ($("likeCount").textContent = $("smashCount").textContent = likes.toLocaleString("en-US"));
   showLikes();
-  function thumb(e, amount) {
+  function thumb() {
     likes++;
     localStorage.setItem("thumbs", likes);
     showLikes();
     say();
-    const r = e.currentTarget.getBoundingClientRect();
-    window.FX.burst(e.clientX || r.left + r.width / 2, e.clientY || r.top, amount);
-    const stage = $("badge");
-    stage.classList.remove("boing");
-    void stage.offsetWidth;
-    stage.classList.add("boing");
   }
-  $("likeBtn").addEventListener("click", (e) => thumb(e, 14));
-  $("smashBtn").addEventListener("click", (e) => thumb(e, 30));
+  $("likeBtn").addEventListener("click", (e) => {
+    thumb();
+    const r = e.currentTarget.getBoundingClientRect();
+    window.FX.burst(e.clientX || r.left + r.width / 2, e.clientY || r.top, 16);
+  });
+  $("smashBtn").addEventListener("click", () => {
+    thumb();
+    window.COINS.drop(8); // more coins rain into the hero
+  });
 
   /* ---------- gallery ---------- */
   const state = { tab: "pfps", q: "" };

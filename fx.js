@@ -41,16 +41,8 @@
   );
   document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
-  /* 3D tilt: the hero photo follows the pointer, picture tiles tilt under it */
+  /* 3D tilt: picture tiles tilt under the pointer */
   if (!calm && matchMedia("(hover: hover)").matches) {
-    const stage = document.getElementById("badge");
-    document.getElementById("hero").addEventListener("pointermove", (e) => {
-      const r = stage.getBoundingClientRect();
-      const dx = (e.clientX - (r.left + r.width / 2)) / innerWidth;
-      const dy = (e.clientY - (r.top + r.height / 2)) / innerHeight;
-      stage.style.setProperty("--ry", dx * 30 + "deg");
-      stage.style.setProperty("--rx", -dy * 30 + "deg");
-    });
     const grid = document.getElementById("grid");
     grid.addEventListener("pointermove", (e) => {
       const tile = e.target.closest(".tile");
