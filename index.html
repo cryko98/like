@@ -3,182 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090a">
 <title>thumbs up 👍 — your dad's favorite coin</title>
-<meta name="description" content="thumbs up coin 👍 — your dad's favorite coin. PFPs, memes and a PFP maker.">
+<meta name="description" content="thoughts on thumbs up coin? your dad's favorite coin 👍">
 <meta property="og:title" content="thumbs up 👍">
 <meta property="og:description" content="your dad's favorite coin 👍">
 <meta property="og:image" content="https://pbs.twimg.com/profile_banners/2129699179119185920/1796859586/1500x500">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👍</text></svg>">
+<link rel="icon" href="assets/pfp.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<div class="wrap">
-
-  <header class="top">
-    <a class="brand" href="#top" id="top">
-      <img class="brand-pfp" id="brandPfp" alt="thumbs up cat">
-      <span class="brand-text">
-        <span class="brand-name">thumbs up<span class="brand-thumb">👍</span></span>
-        <span class="brand-tag">your dad's favorite coin</span>
-      </span>
-    </a>
-    <nav class="top-links">
-      <a class="btn" id="linkX" target="_blank" rel="noopener">𝕏 <span class="hide-s">Follow</span></a>
-      <a class="btn" id="linkTiktok" target="_blank" rel="noopener">♪ <span class="hide-s">TikTok</span></a>
-      <a class="btn btn-blue" id="linkBuy" target="_blank" rel="noopener">Buy 👍</a>
-    </nav>
-  </header>
-
-  <section class="ca card">
-    <div class="ca-main">
-      <span class="eyebrow">Solana · contract address</span>
-      <code class="ca-code" id="caCode"></code>
+<header class="bar">
+  <div class="who">
+    <img id="barPfp" alt="">
+    <div>
+      <strong>dad</strong>
+      <span id="status">online</span>
     </div>
-    <div class="ca-actions">
-      <button class="btn btn-yellow" id="caCopy" type="button">Copy CA</button>
-      <a class="btn" id="linkChart" target="_blank" rel="noopener">Chart ↗</a>
-    </div>
-  </section>
+  </div>
+  <nav>
+    <a id="linkX" target="_blank" rel="noopener">x</a>
+    <a id="linkTiktok" target="_blank" rel="noopener">tiktok</a>
+    <a class="buy" id="linkBuy" target="_blank" rel="noopener">buy</a>
+  </nav>
+</header>
 
-  <section class="hero">
-    <div class="hero-copy">
-      <span class="eyebrow pill">a question for the family group chat</span>
-      <h1>thoughts on<br><span class="hl">thumbs up</span> coin?</h1>
-      <p class="lede">One cat. One thumb. The only reply your dad has ever sent, now on Solana. Grab a PFP, steal a meme, or stamp your own.</p>
-      <div class="poll">
-        <button class="poll-btn" type="button" data-vote>👍 <span>yes</span></button>
-        <button class="poll-btn" type="button" data-vote>👍 <span>also yes</span></button>
-      </div>
-      <p class="likes"><strong id="likeCount">0</strong> thumbs given by you so far</p>
-    </div>
-    <div class="hero-art">
-      <div class="polaroid">
-        <img id="heroPfp" alt="orange and white cat giving a thumbs up">
-        <span class="polaroid-cap" id="heroQuote">ok 👍</span>
-      </div>
-      <div class="stamp stamp-hero">DAD<br>APPROVED</div>
-      <div class="bubble bubble-1">seen 👍</div>
-      <div class="bubble bubble-2">lock in 👍</div>
+<main class="thread">
+
+  <section class="ex hero" id="hero">
+    <p class="stamp">today <span id="clock"></span></p>
+    <h1 class="me big" id="heroText" aria-label="thoughts on thumbs up coin?"></h1>
+    <p class="receipt" id="receipt">&nbsp;</p>
+    <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="reply">
+      <img class="photo hero-photo" id="heroPfp" alt="orange and white cat giving a thumbs up">
+      <p class="solo">👍</p>
     </div>
   </section>
 
-</div>
-
-<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
-
-<div class="wrap">
-
-  <section class="app" id="channels">
-    <div class="tabs" role="tablist">
-      <button class="tab is-on" role="tab" data-tab="pfps" type="button"><span>🖼</span> PFPs</button>
-      <button class="tab" role="tab" data-tab="memes" type="button"><span>📼</span> Memes</button>
-      <button class="tab" role="tab" data-tab="maker" type="button"><span>🛠</span> PFP Maker</button>
+  <section class="ex" data-ex>
+    <p class="me">ca?</p>
+    <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="reply">
+      <button class="bubble ca" id="caCopy" type="button" aria-label="Copy contract address"></button>
+      <p class="meta" id="caMeta">solana · tap to copy</p>
     </div>
+  </section>
 
-    <div class="panel card" id="galleryPanel">
-      <div class="panel-head">
-        <h2 id="panelTitle">PFP channel</h2>
-        <label class="search">
-          <span aria-hidden="true">⌕</span>
-          <input id="search" type="search" placeholder="Search pictures…" autocomplete="off">
-        </label>
+  <section class="ex" data-ex>
+    <p class="me">where do i get it</p>
+    <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="reply">
+      <div class="bubble links">
+        <a id="buy2" target="_blank" rel="noopener">pump.fun <span>↗</span></a>
+        <a id="linkChart" target="_blank" rel="noopener">chart <span>↗</span></a>
+        <a id="x2" target="_blank" rel="noopener">x <span>↗</span></a>
+        <a id="tiktok2" target="_blank" rel="noopener">tiktok <span>↗</span></a>
       </div>
-      <div class="chips" id="chips"></div>
-      <div class="grid-head">
-        <span class="eyebrow" id="gridCount"></span>
-        <button class="link-btn" id="randomBtn" type="button">⤨ Random pick</button>
+      <p class="bubble">👍</p>
+    </div>
+  </section>
+
+  <section class="ex" data-ex id="pics">
+    <p class="me">send pics</p>
+    <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="reply wide">
+      <div class="switch">
+        <button class="is-on" type="button" data-tab="pfps">pfps</button>
+        <button type="button" data-tab="memes">memes</button>
+        <button type="button" id="randomBtn">random</button>
       </div>
       <div class="grid" id="grid"></div>
-      <div class="empty" id="empty" hidden>
-        <div class="empty-thumb">👍</div>
-        <p>Nothing in this channel yet.</p>
-        <a class="btn btn-blue" id="submitLink" target="_blank" rel="noopener">Send yours on 𝕏</a>
-      </div>
-    </div>
-
-    <div class="panel card" id="makerPanel" hidden>
-      <div class="panel-head">
-        <h2>PFP maker</h2>
-        <span class="eyebrow">drop in a picture · add a thumb · download</span>
-      </div>
-      <div class="maker">
-        <div class="maker-stage">
-          <canvas id="canvas" width="1024" height="1024"></canvas>
-          <p class="hint">Drag the picture or a sticker to move it.</p>
-        </div>
-        <div class="maker-side">
-          <div class="field">
-            <span class="eyebrow">1 · picture</span>
-            <div class="row">
-              <label class="btn btn-yellow file-btn">Upload yours<input id="file" type="file" accept="image/*" hidden></label>
-              <button class="btn" id="useCat" type="button">Use the cat</button>
-            </div>
-            <label class="slider">Zoom <input id="zoom" type="range" min="1" max="3" step="0.01" value="1"></label>
-          </div>
-          <div class="field">
-            <span class="eyebrow">2 · stickers</span>
-            <div class="stickers" id="stickers"></div>
-            <label class="slider">Size <input id="stSize" type="range" min="60" max="700" step="1" value="260"></label>
-            <label class="slider">Tilt <input id="stRot" type="range" min="-180" max="180" step="1" value="-12"></label>
-            <div class="row">
-              <button class="btn" id="stDelete" type="button">Remove sticker</button>
-              <button class="btn" id="stClear" type="button">Clear all</button>
-            </div>
-          </div>
-          <div class="field">
-            <span class="eyebrow">3 · done</span>
-            <button class="btn btn-blue btn-big" id="download" type="button">Download PFP 👍</button>
-          </div>
-        </div>
-      </div>
+      <p class="meta" id="gridMeta"></p>
     </div>
   </section>
 
-  <footer class="foot">
-    <p>thumbs up 👍 is a memecoin made for fun. No promises, no roadmap, not financial advice. Just a cat and a thumb.</p>
-    <p><a id="footX" target="_blank" rel="noopener">𝕏 @thumbsupdotfun</a> · <a id="footTiktok" target="_blank" rel="noopener">TikTok @thumbsuponsol</a></p>
-  </footer>
-</div>
-
-<div class="dock">
-  <div class="dock-inner">
-    <div class="dock-who">
-      <img id="dockPfp" alt="">
-      <div>
-        <strong>dad</strong>
-        <span id="dockQuote">ok 👍</span>
+  <section class="ex" data-ex id="make">
+    <p class="me">make me one</p>
+    <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="reply wide">
+      <div class="maker">
+        <canvas id="canvas" width="1024" height="1024"></canvas>
+        <div class="controls">
+          <div class="group">
+            <span class="label">picture</span>
+            <div class="row">
+              <label class="t solid">upload yours<input id="file" type="file" accept="image/*" hidden></label>
+              <button class="t" id="useCat" type="button">use the cat</button>
+            </div>
+            <label class="slider">zoom <input id="zoom" type="range" min="1" max="3" step="0.01" value="1"></label>
+          </div>
+          <div class="group">
+            <span class="label">stickers</span>
+            <div class="row" id="stickers"></div>
+            <label class="slider">size <input id="stSize" type="range" min="60" max="700" step="1" value="260"></label>
+            <label class="slider">tilt <input id="stRot" type="range" min="-180" max="180" step="1" value="-12"></label>
+            <div class="row">
+              <button class="t" id="stDelete" type="button">remove</button>
+              <button class="t" id="stClear" type="button">clear all</button>
+            </div>
+          </div>
+          <button class="t blue" id="download" type="button">download 👍</button>
+        </div>
       </div>
+      <p class="meta">drag the picture or a sticker to move it</p>
     </div>
-    <div class="dock-clock">
-      <span id="clock">00:00</span>
-      <small id="date"></small>
+  </section>
+
+  <section class="ex" data-ex>
+    <p class="me">is this financial advice</p>
+    <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="reply">
+      <p class="bubble">no. it's a cat and a thumb.</p>
+      <p class="bubble">👍</p>
     </div>
-    <button class="like-btn" id="likeBtn" type="button" aria-label="Give a thumbs up">👍</button>
-  </div>
-</div>
+  </section>
+
+  <div class="live" id="live" aria-live="polite"></div>
+</main>
+
+<form class="composer" id="composer" autocomplete="off">
+  <input id="msg" type="text" placeholder="text dad…" maxlength="140" aria-label="Message dad">
+  <button type="submit" aria-label="Send">↑</button>
+</form>
 
 <div class="lightbox" id="lightbox" hidden>
-  <div class="lightbox-card card" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
-    <button class="lb-close" id="lbClose" type="button" aria-label="Close">✕</button>
-    <div class="lb-img"><img id="lbImg" alt=""></div>
-    <div class="lb-bar">
-      <strong id="lbTitle"></strong>
-      <div class="row">
-        <button class="btn" id="lbPrev" type="button" aria-label="Previous">←</button>
-        <button class="btn" id="lbNext" type="button" aria-label="Next">→</button>
-        <button class="btn" id="lbMaker" type="button">Open in maker</button>
-        <button class="btn btn-blue" id="lbDownload" type="button">Download</button>
-      </div>
+  <button class="lb-close" id="lbClose" type="button" aria-label="Close">close</button>
+  <img id="lbImg" alt="">
+  <div class="lb-bar">
+    <span id="lbTitle"></span>
+    <div class="row">
+      <button class="t" id="lbPrev" type="button" aria-label="Previous">←</button>
+      <button class="t" id="lbNext" type="button" aria-label="Next">→</button>
+      <button class="t" id="lbMaker" type="button">edit</button>
+      <button class="t solid" id="lbDownload" type="button">save</button>
     </div>
   </div>
 </div>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
 <script src="app.js"></script>
