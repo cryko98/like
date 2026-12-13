@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f4f1ea">
-<title>thumbs up 👍 — PFP Channel</title>
+<meta name="theme-color" content="#f5f1e8">
+<title>thumbs up 👍 — your dad's favorite coin</title>
 <meta name="description" content="thumbs up 👍 — your dad's favorite coin. PFPs and memes — add your own.">
 <link rel="canonical" href="https://www.thumbspfps.fun/">
 <meta property="og:url" content="https://www.thumbspfps.fun/">
-<meta property="og:title" content="thumbs up 👍 — PFP Channel">
+<meta property="og:title" content="thumbs up 👍">
 <meta property="og:description" content="your dad's favorite coin 👍">
 <meta property="og:image" content="https://www.thumbspfps.fun/assets/banner.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,102 +21,92 @@
 <body>
 
 <div class="page">
-  <header class="top">
-    <a class="brand" href="#">
-      <img id="brandPfp" alt="">
-      <span>
-        <strong>thumbs up</strong>
-        <small>PFP Channel · your dad's favorite coin</small>
-      </span>
-    </a>
-    <nav>
-      <a class="pill" id="linkChart" target="_blank" rel="noopener">Chart ↗</a>
-      <a class="pill gold" id="linkBuy" target="_blank" rel="noopener">Buy ↗</a>
-    </nav>
-  </header>
+  <aside class="card">
+    <div class="face">
+      <img id="brandPfp" alt="The thumbs up cat">
+      <p class="bubble" id="dockQuote"></p>
+    </div>
 
-  <section class="panel ca">
-    <div class="ca-text">
-      <span class="eyebrow">Solana · Contract address</span>
-      <button id="caCopy" type="button" aria-label="Copy contract address">
-        <code id="caCode"></code><span class="copy">copy</span>
+    <div class="who">
+      <h1>thumbs up</h1>
+      <p>your dad's favorite coin</p>
+    </div>
+
+    <button class="ca" id="caCopy" type="button" aria-label="Copy contract address">
+      <span class="eyebrow">Contract address · tap to copy</span>
+      <code id="caCode"></code>
+    </button>
+
+    <div class="links">
+      <a class="btn gold" id="linkBuy" target="_blank" rel="noopener">Buy</a>
+      <a class="btn" id="linkChart" target="_blank" rel="noopener">Chart</a>
+      <a class="btn" id="linkX" target="_blank" rel="noopener">𝕏</a>
+      <a class="btn" id="linkTiktok" target="_blank" rel="noopener">TikTok</a>
+    </div>
+
+    <div class="meta">
+      <div class="time">
+        <strong id="clock">12:00 AM</strong>
+        <small id="date"></small>
+      </div>
+      <button class="like" id="likeBtn" type="button" aria-label="Give a thumbs up">
+        <span>👍</span><b id="likeCount">0</b>
       </button>
     </div>
-    <div class="ca-links">
-      <a class="pill" id="linkX" target="_blank" rel="noopener">𝕏 thumbs up on X ↗</a>
-      <a class="pill" id="linkTiktok" target="_blank" rel="noopener">TikTok ↗</a>
-      <button class="pill tab" data-tab="upload" type="button">↑ Upload</button>
+  </aside>
+
+  <main class="wall">
+    <div class="bar">
+      <div class="seg" role="tablist">
+        <button class="tab is-on" role="tab" data-tab="pfps" type="button">PFPs</button>
+        <button class="tab" role="tab" data-tab="memes" type="button">Memes</button>
+      </div>
+      <div class="tools" id="tools">
+        <label class="search">
+          <span aria-hidden="true">⌕</span>
+          <input id="search" type="search" placeholder="Search…" autocomplete="off">
+        </label>
+        <button class="btn" id="randomBtn" type="button">Random</button>
+      </div>
+      <button class="btn gold tab add" data-tab="upload" type="button">+ Add yours</button>
     </div>
-  </section>
 
-  <div class="tabs" role="tablist">
-    <button class="tab big is-on" role="tab" data-tab="pfps" type="button">PFPs</button>
-    <button class="tab big" role="tab" data-tab="memes" type="button">Memes</button>
-  </div>
-
-  <section class="panel tools" id="tools">
-    <label class="search">
-      <span aria-hidden="true">⌕</span>
-      <input id="search" type="search" placeholder="Search pictures…" autocomplete="off">
-    </label>
-    <button class="link" id="randomBtn" type="button">⤨ Random</button>
-  </section>
-
-  <main id="galleryView">
-    <div class="grid-head">
-      <div>
-        <span class="eyebrow">Photo channel</span>
-        <h1 id="gridTitle">PFPs</h1>
-      </div>
-      <span class="count" id="gridCount"></span>
+    <div id="galleryView">
+      <p class="count" id="gridCount"></p>
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty" hidden>Nothing here yet.</p>
     </div>
-    <div class="grid" id="grid"></div>
-    <p class="empty" id="empty" hidden>Nothing here yet.</p>
-  </main>
 
-  <section class="panel upload" id="uploadView" hidden>
-    <label class="drop" id="drop">
-      <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-      <img id="preview" alt="Your picture" hidden>
-      <span id="dropText"><b>Drop a picture here</b>or click to choose · JPG, PNG or WebP</span>
-    </label>
-    <div class="controls">
-      <div>
-        <h2>Add yours</h2>
-        <p class="note">It shows up for everyone right away.</p>
-      </div>
-      <div class="group">
-        <span class="eyebrow">Where does it go?</span>
-        <div class="seg">
-          <button class="is-on" type="button" data-dest="pfps">PFPs</button>
-          <button type="button" data-dest="memes">Memes</button>
-        </div>
-        <small class="note" id="destNote">PFPs are cropped to a square.</small>
-      </div>
-      <label class="group">
-        <span class="eyebrow">Name · optional</span>
-        <input class="field" id="title" type="text" maxlength="40" placeholder="thumbs up" autocomplete="off">
+    <section class="upload" id="uploadView" hidden>
+      <label class="drop" id="drop">
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <img id="preview" alt="Your picture" hidden>
+        <span id="dropText"><b>Drop a picture here</b>or click to choose · JPG, PNG or WebP</span>
       </label>
-      <button class="pill gold wide" id="uploadBtn" type="button" disabled>Upload</button>
-      <small class="note">Keep it friendly — anything nasty gets removed.</small>
-    </div>
-  </section>
+      <div class="controls">
+        <div>
+          <h2>Add yours</h2>
+          <p class="note">It shows up for everyone right away.</p>
+        </div>
+        <div class="group">
+          <span class="eyebrow">Where does it go?</span>
+          <div class="seg">
+            <button class="is-on" type="button" data-dest="pfps">PFPs</button>
+            <button type="button" data-dest="memes">Memes</button>
+          </div>
+          <small class="note" id="destNote">PFPs are cropped to a square.</small>
+        </div>
+        <label class="group">
+          <span class="eyebrow">Name · optional</span>
+          <input class="field" id="title" type="text" maxlength="40" placeholder="thumbs up" autocomplete="off">
+        </label>
+        <button class="btn gold wide" id="uploadBtn" type="button" disabled>Upload</button>
+        <small class="note">Keep it friendly — anything nasty gets removed.</small>
+      </div>
+    </section>
 
-  <footer class="foot">thumbs up is a memecoin made for fun — not financial advice.</footer>
-</div>
-
-<div class="dock">
-  <div class="dock-who">
-    <img id="dockPfp" alt="">
-    <span id="dockQuote"></span>
-  </div>
-  <div class="dock-clock">
-    <strong id="clock">12:00 AM</strong>
-    <small id="date"></small>
-  </div>
-  <button class="like" id="likeBtn" type="button" aria-label="Give a thumbs up">
-    <span>👍</span><b id="likeCount">0</b>
-  </button>
+    <footer class="foot">thumbs up is a memecoin made for fun — not financial advice.</footer>
+  </main>
 </div>
 
 <div class="lightbox" id="lightbox" hidden>
@@ -126,8 +116,8 @@
     <figcaption>
       <strong id="lbTitle"></strong>
       <span>
-        <button class="pill gold" id="lbDownload" type="button">Save</button>
-        <button class="pill" id="lbClose" type="button">Close</button>
+        <button class="btn gold" id="lbDownload" type="button">Save</button>
+        <button class="btn" id="lbClose" type="button">Close</button>
       </span>
     </figcaption>
   </figure>

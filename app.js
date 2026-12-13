@@ -6,7 +6,7 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- static wiring ---------- */
-  $("brandPfp").src = $("dockPfp").src = SITE.pfp;
+  $("brandPfp").src = SITE.pfp;
   $("caCode").textContent = SITE.ca;
   $("linkX").href = SITE.x;
   $("linkTiktok").href = SITE.tiktok;
@@ -91,7 +91,6 @@
     $("galleryView").hidden = $("tools").hidden = isUpload;
     if (isUpload) return;
     state.tab = tab;
-    $("gridTitle").textContent = tab === "pfps" ? "PFPs" : "Memes";
     render();
   }
 
