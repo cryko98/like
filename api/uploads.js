@@ -3,7 +3,8 @@
 //
 //   GET    /api/uploads                 list every upload, newest first
 //   POST   /api/uploads?tab=&title=     upload one image (raw body)
-//   DELETE /api/uploads?url=            remove one (needs the ADMIN_TOKEN header)
+//   GET    /api/uploads?auth=1          check the admin token (x-admin-token header)
+//   DELETE /api/uploads?url=            remove one (needs the x-admin-token header)
 import { put, list, del } from "@vercel/blob";
 import { timingSafeEqual, randomBytes } from "node:crypto";
 
@@ -45,7 +46,17 @@ function toItem(blob) {
   return { src: blob.url, tab: m[1], at: Number(m[2]), title: m[3].replace(/-/g, " ") || "thumbs up" };
 }
 
-async function GET() {
+function isAdmin(request) {
+  const expected = Buffer.from(process.env.ADMIN_TOKEN || "");
+  const given = Buffer.from(request.headers.get("x-admin-token") || "");
+  return expected.length > 0 && given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+async function GET(request) {
+  if (new URL(request.url).searchParams.has("auth")) {
+    const noStore = { "cache-control": "no-store" };
+    return isAdmin(request) ? json({ ok: true }, 200, noStore) : json({ error: "Wrong admin token." }, 401, noStore);
+  }
   const items = (await all()).map(toItem).filter(Boolean).sort((a, b) => b.at - a.at);
   return json(items, 200, { "cache-control": "public, s-maxage=5, stale-while-revalidate=30" });
 }
@@ -71,11 +82,7 @@ async function POST(request) {
 }
 
 async function DELETE(request) {
-  const expected = Buffer.from(process.env.ADMIN_TOKEN || "");
-  const given = Buffer.from(request.headers.get("x-admin-token") || "");
-  if (!expected.length || given.length !== expected.length || !timingSafeEqual(given, expected)) {
-    return json({ error: "Wrong admin token." }, 401);
-  }
+  if (!isAdmin(request)) return json({ error: "Wrong admin token." }, 401);
   const target = new URL(request.url).searchParams.get("url") || "";
   const match = (await all()).find((b) => b.url === target);
   if (!match) return json({ error: "No such upload." }, 404);
@@ -86,7 +93,7 @@ async function DELETE(request) {
 export default {
   async fetch(request) {
     try {
-      if (request.method === "GET") return await GET();
+      if (request.method === "GET") return await GET(request);
       if (request.method === "POST") return await POST(request);
       if (request.method === "DELETE") return await DELETE(request);
       return json({ error: "Method not allowed." }, 405);
