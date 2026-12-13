@@ -1,88 +1,120 @@
 (() => {
-  const { SITE, GALLERY, DAD_QUOTES } = window;
+  const { SITE, CATEGORIES, GALLERY, DAD_QUOTES } = window;
   const $ = (id) => document.getElementById(id);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const now = () => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  const BUY = "https://pump.fun/coin/" + SITE.ca;
-  const CHART = "https://dexscreener.com/solana/" + SITE.ca;
 
   /* ---------- static wiring ---------- */
-  $("barPfp").src = $("heroPfp").src = SITE.pfp;
-  $("clock").textContent = now();
-  $("caCopy").textContent = SITE.ca;
-  ["linkX", "x2"].forEach((id) => ($(id).href = SITE.x));
-  ["linkTiktok", "tiktok2"].forEach((id) => ($(id).href = SITE.tiktok));
-  ["linkBuy", "buy2"].forEach((id) => ($(id).href = BUY));
-  $("linkChart").href = CHART;
+  $("brandPfp").src = $("dockPfp").src = SITE.pfp;
+  $("caCode").textContent = SITE.ca;
+  $("linkX").href = SITE.x;
+  $("linkTiktok").href = SITE.tiktok;
+  $("linkBuy").href = "https://pump.fun/coin/" + SITE.ca;
+  $("linkChart").href = "https://dexscreener.com/solana/" + SITE.ca;
 
-  async function copyCa(metaEl) {
+  let toastTimer;
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("is-on"), 2000);
+  }
+
+  $("caCopy").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(SITE.ca);
-      metaEl.textContent = "copied 👍";
+      toast("Copied 👍");
     } catch {
-      metaEl.textContent = "couldn't copy — select it by hand";
+      toast("Couldn't copy — select it by hand");
     }
-    setTimeout(() => (metaEl.textContent = "solana · tap to copy"), 2000);
+  });
+
+  /* ---------- dock: greeting, clock, likes ---------- */
+  const hour = new Date().getHours();
+  const greeting = (hour < 5 ? "up late" : hour < 12 ? "good morning" : hour < 18 ? "good afternoon" : "good evening") + " 👍";
+  $("dockQuote").textContent = greeting;
+  setInterval(() => ($("dockQuote").textContent = pick(DAD_QUOTES)), 7000);
+
+  function tick() {
+    const d = new Date();
+    $("clock").textContent = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    $("date").textContent = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
   }
-  $("caCopy").addEventListener("click", () => copyCa($("caMeta")));
+  tick();
+  setInterval(tick, 10000);
 
-  /* ---------- conversation reveal ---------- */
-  async function answer(ex, delay = 1100) {
-    ex.classList.add("in");
-    if (!calm) {
-      await wait(450);
-      ex.classList.add("wait");
-      $("status").textContent = "typing…";
-      await wait(delay);
-      ex.classList.remove("wait");
-      $("status").textContent = "online";
+  let likes = Number(localStorage.getItem("thumbs") || 0);
+  $("likeCount").textContent = likes;
+  $("likeBtn").addEventListener("click", (e) => {
+    $("likeCount").textContent = ++likes;
+    localStorage.setItem("thumbs", likes);
+    $("dockQuote").textContent = pick(DAD_QUOTES);
+    if (calm) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    for (let i = 0; i < 4; i++) {
+      const f = document.createElement("span");
+      f.className = "fly";
+      f.textContent = "👍";
+      f.style.left = r.left + 8 + "px";
+      f.style.top = r.top - 6 + "px";
+      f.style.setProperty("--dx", Math.round(Math.random() * 120 - 80) + "px");
+      f.style.setProperty("--rot", Math.round(Math.random() * 70 - 35) + "deg");
+      f.style.animationDelay = i * 70 + "ms";
+      document.body.appendChild(f);
+      f.addEventListener("animationend", () => f.remove());
     }
-    ex.classList.add("done");
-  }
+  });
 
-  (async function hero() {
-    const el = $("heroText");
-    const spans = [..."thoughts on thumbs up coin?"].map((ch) => {
-      const s = document.createElement("span");
-      s.textContent = ch;
-      s.setAttribute("aria-hidden", "true");
-      el.appendChild(s);
-      return s;
-    });
-    if (!calm) await wait(500);
-    for (const s of spans) {
-      s.classList.add("on");
-      if (!calm) await wait(38 + Math.random() * 40);
-    }
-    $("hero").classList.add("in");
-    $("receipt").textContent = "delivered";
-    await answer($("hero"), 1500);
-    $("receipt").textContent = "read " + now();
-  })();
-
-  const io = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        answer(e.target);
-      }),
-    { rootMargin: "0px 0px -22% 0px" }
-  );
-  document.querySelectorAll("[data-ex]").forEach((ex) => io.observe(ex));
-
-  /* ---------- pictures ---------- */
-  let tab = "pfps";
+  /* ---------- channels + grid ---------- */
+  const state = { tab: "pfps", cat: "all", q: "" };
   let visible = [];
-  function renderGrid() {
-    visible = GALLERY.filter((g) => g.tab === tab);
+  const tabName = () => (state.tab === "pfps" ? "PFPs" : "Memes");
+  const inTab = () => GALLERY.filter((g) => g.tab === state.tab);
+  const count = (n) => n + (n === 1 ? " picture" : " pictures");
+
+  function renderChannels() {
+    const all = inTab();
+    const list = [{ id: "all", label: "All " + tabName(), items: all }].concat(
+      CATEGORIES.map((c) => ({ ...c, items: all.filter((g) => g.cat === c.id) })).filter((c) => c.items.length)
+    );
+    const box = $("channels");
+    box.replaceChildren();
+    list.forEach((c) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "channel" + (c.id === state.cat ? " is-on" : "");
+      const img = document.createElement("img");
+      img.src = c.items[0] ? c.items[0].src : SITE.pfp;
+      img.alt = "";
+      const text = document.createElement("span");
+      const name = document.createElement("b");
+      name.textContent = c.label;
+      const sub = document.createElement("small");
+      sub.textContent = count(c.items.length);
+      text.append(name, sub);
+      b.append(img, text);
+      b.addEventListener("click", () => {
+        state.cat = c.id;
+        render();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function render() {
+    renderChannels();
+    const q = state.q.trim().toLowerCase();
+    visible = inTab().filter(
+      (g) => (state.cat === "all" || g.cat === state.cat) && (!q || g.title.toLowerCase().includes(q) || g.cat.includes(q))
+    );
     const grid = $("grid");
     grid.replaceChildren();
     visible.forEach((g, i) => {
       const b = document.createElement("button");
       b.type = "button";
+      b.className = "tile";
+      b.style.animationDelay = i * 40 + "ms";
       const img = document.createElement("img");
       img.loading = "lazy";
       img.src = g.src;
@@ -91,22 +123,35 @@
       b.addEventListener("click", () => openLightbox(i));
       grid.appendChild(b);
     });
-    $("gridMeta").textContent = visible.length + (visible.length === 1 ? " picture" : " pictures") + " · tap to open";
+    const cat = CATEGORIES.find((c) => c.id === state.cat);
+    $("gridTitle").textContent = cat ? cat.label : "All " + tabName();
+    $("gridCount").textContent = count(visible.length);
+    $("empty").hidden = visible.length > 0;
   }
-  document.querySelectorAll("[data-tab]").forEach((b) =>
-    b.addEventListener("click", () => {
-      tab = b.dataset.tab;
-      document.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("is-on", x === b));
-      renderGrid();
-    })
-  );
+
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => setTab(t.dataset.tab)));
+  function setTab(tab) {
+    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-on", t.dataset.tab === tab));
+    const isMaker = tab === "maker";
+    $("makerView").hidden = !isMaker;
+    $("galleryView").hidden = isMaker;
+    if (isMaker) return draw();
+    state.tab = tab;
+    state.cat = "all";
+    render();
+  }
+
+  $("search").addEventListener("input", (e) => {
+    state.q = e.target.value;
+    render();
+  });
   $("randomBtn").addEventListener("click", () => {
     if (!visible.length) return;
     const tile = pick([...$("grid").children]);
+    tile.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
     tile.classList.add("flash");
-    setTimeout(() => tile.classList.remove("flash"), 900);
+    setTimeout(() => tile.classList.remove("flash"), 1100);
   });
-  renderGrid();
 
   /* ---------- lightbox ---------- */
   let lbIndex = 0;
@@ -143,6 +188,7 @@
       const res = await fetch(g.src);
       if (!res.ok) throw new Error(res.status);
       saveBlob(await res.blob(), g.src.split("/").pop());
+      toast("Saved 👍");
     } catch {
       window.open(g.src, "_blank", "noopener");
     }
@@ -150,7 +196,7 @@
   $("lbMaker").addEventListener("click", () => {
     loadBg(visible[lbIndex].src);
     closeLightbox();
-    $("make").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+    setTab("maker");
   });
 
   /* ---------- pfp maker ---------- */
@@ -166,7 +212,7 @@
   STICKERS.forEach((s) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "t " + (s.kind === "stamp" ? "stamp-btn" : "emoji");
+    b.className = "pill " + (s.kind === "stamp" ? "stamp" : "emoji");
     b.textContent = s.text;
     b.addEventListener("click", () => addSticker(s));
     $("stickers").appendChild(b);
@@ -183,7 +229,6 @@
     };
     img.src = src;
   }
-
   function addSticker(s, x = SIZE / 2, y = SIZE / 2) {
     maker.stickers.push({ ...s, x, y, size: s.kind === "stamp" ? 300 : 260, rot: s.kind === "stamp" ? -12 : 0 });
     select(maker.stickers.length - 1);
@@ -202,8 +247,8 @@
   function extent(s) {
     if (s.kind === "emoji") return [s.size * 0.55, s.size * 0.55];
     const fs = s.size * 0.24;
-    ctx.font = `600 ${fs}px Onest, sans-serif`;
-    return [ctx.measureText(s.text).width / 2 + fs * 0.6, fs * 0.95];
+    ctx.font = `700 ${fs}px Onest, sans-serif`;
+    return [ctx.measureText(s.text).width / 2 + fs * 0.7, fs * 0.95];
   }
   function rounded(x, y, w, h, r) {
     ctx.beginPath();
@@ -217,7 +262,7 @@
 
   function draw(forExport = false) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = "#1b1b1e";
+    ctx.fillStyle = "#eef1f5";
     ctx.fillRect(0, 0, SIZE, SIZE);
     if (maker.bg) {
       const k = Math.max(SIZE / maker.bg.width, SIZE / maker.bg.height) * maker.zoom;
@@ -239,17 +284,20 @@
         ctx.fillText(s.text, 0, s.size * 0.06);
       } else {
         const fs = s.size * 0.24;
-        ctx.fillStyle = "#2a66ff";
+        ctx.fillStyle = "#ffcf4a";
         rounded(-hw, -hh, hw * 2, hh * 2, hh);
         ctx.fill();
-        ctx.fillStyle = "#fff";
-        ctx.font = `600 ${fs}px Onest, sans-serif`;
+        ctx.lineWidth = fs * 0.12;
+        ctx.strokeStyle = "#fff";
+        ctx.stroke();
+        ctx.fillStyle = "#2c3340";
+        ctx.font = `700 ${fs}px Onest, sans-serif`;
         ctx.fillText(s.text, 0, fs * 0.05);
       }
       if (!forExport && i === maker.sel) {
         ctx.setLineDash([12, 10]);
         ctx.lineWidth = 3;
-        ctx.strokeStyle = "#fff";
+        ctx.strokeStyle = "#2f8cf0";
         ctx.strokeRect(-hw - 10, -hh - 10, hw * 2 + 20, hh * 2 + 20);
       }
       ctx.restore();
@@ -314,7 +362,7 @@
   $("stSize").addEventListener("input", onSel((s, v) => (s.size = v)));
   $("stRot").addEventListener("input", onSel((s, v) => (s.rot = v)));
   $("stDelete").addEventListener("click", () => {
-    if (maker.sel < 0) return;
+    if (maker.sel < 0) return toast("Tap a sticker first");
     maker.stickers.splice(maker.sel, 1);
     select(-1);
   });
@@ -332,7 +380,9 @@
     draw(true);
     canvas.toBlob((blob) => {
       draw();
-      if (blob) saveBlob(blob, "thumbsup-pfp.png");
+      if (!blob) return toast("Couldn't export that picture");
+      saveBlob(blob, "thumbsup-pfp.png");
+      toast("Saved 👍");
     }, "image/png");
   });
 
@@ -341,65 +391,5 @@
   maker.sel = -1;
   document.fonts && document.fonts.ready.then(() => draw());
 
-  /* ---------- text dad ---------- */
-  const live = $("live");
-  const el = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text) n.textContent = text;
-    return n;
-  };
-  const toEnd = () => scrollTo({ top: document.documentElement.scrollHeight, behavior: calm ? "auto" : "smooth" });
-
-  function dadSays(text) {
-    const t = text.toLowerCase();
-    if (/\b(ca|contract|address)\b/.test(t)) {
-      const b = el("button", "bubble ca", SITE.ca);
-      b.type = "button";
-      const m = el("p", "meta", "solana · tap to copy");
-      b.addEventListener("click", () => copyCa(m));
-      return [b, m];
-    }
-    if (/\b(buy|where|how|get)\b/.test(t)) return [link("pump.fun 👍", BUY)];
-    if (/\b(chart|price|mc|pump|moon)\b/.test(t)) return [link("chart 👍", CHART)];
-    if (/\b(pic|pics|pfp|meme|memes|photo|cat)\b/.test(t)) {
-      const img = el("img", "photo");
-      img.src = pick(GALLERY).src;
-      img.alt = "";
-      img.addEventListener("load", toEnd);
-      return [img, el("p", "bubble", "👍")];
-    }
-    return [el("p", "bubble", pick(DAD_QUOTES))];
-  }
-  function link(text, href) {
-    const p = el("p", "bubble");
-    const a = el("a", "", text);
-    a.href = href;
-    a.target = "_blank";
-    a.rel = "noopener";
-    p.appendChild(a);
-    return p;
-  }
-
-  $("composer").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const text = $("msg").value.trim();
-    if (!text) return;
-    $("msg").value = "";
-    live.appendChild(el("p", "me", text));
-    toEnd();
-    const dots = el("div", "typing");
-    dots.append(el("i"), el("i"), el("i"));
-    if (!calm) {
-      await wait(500);
-      live.appendChild(dots);
-      $("status").textContent = "typing…";
-      toEnd();
-      await wait(900 + Math.random() * 700);
-      dots.remove();
-      $("status").textContent = "online";
-    }
-    live.append(...dadSays(text));
-    toEnd();
-  });
+  render();
 })();

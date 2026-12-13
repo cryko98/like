@@ -6,19 +6,26 @@ window.SITE = {
   pfp: "assets/pfp.jpg",
 };
 
-// tab: "pfps" | "memes"
-window.GALLERY = [
-  { tab: "pfps", title: "the original", src: "assets/pfp.jpg" },
-  { tab: "pfps", title: "thumbs up", src: "assets/thumbs-up.jpg" },
-  { tab: "memes", title: "👍", src: "assets/classic.jpg" },
-  { tab: "memes", title: "welcome to the trenches", src: "assets/trenches.jpg" },
-  { tab: "memes", title: "lock in", src: "assets/lock-in.jpg" },
-  { tab: "memes", title: "mood.", src: "assets/mood.jpg" },
+// Channels. A channel only shows up in a tab when it has pictures there.
+window.CATEGORIES = [
+  { id: "classic", label: "Classic" },
+  { id: "mood", label: "Mood" },
+  { id: "trenches", label: "Trenches" },
+  { id: "lockin", label: "Lock in" },
 ];
 
-// What dad texts back when you message him.
+// tab: "pfps" | "memes"   ·   cat: an id from CATEGORIES
+window.GALLERY = [
+  { tab: "pfps", cat: "classic", title: "the original", src: "assets/pfp.jpg" },
+  { tab: "pfps", cat: "classic", title: "thumbs up", src: "assets/thumbs-up.jpg" },
+  { tab: "memes", cat: "classic", title: "thumbs up", src: "assets/classic.jpg" },
+  { tab: "memes", cat: "trenches", title: "welcome to the trenches", src: "assets/trenches.jpg" },
+  { tab: "memes", cat: "lockin", title: "lock in", src: "assets/lock-in.jpg" },
+  { tab: "memes", cat: "mood", title: "mood.", src: "assets/mood.jpg" },
+];
+
+// Little notes from dad shown in the bottom bar.
 window.DAD_QUOTES = [
-  "ok 👍", "sounds good 👍", "proud of you champ 👍", "looks good to me 👍",
-  "got it 👍", "nice 👍", "will do 👍", "love you too 👍",
-  "back by 5 👍", "thanks son 👍", "good talk 👍", "👍",
+  "proud of you champ 👍", "looks good to me 👍", "sounds good 👍", "nice one 👍",
+  "you got this 👍", "love you too 👍", "good job today 👍", "keep going 👍",
 ];
