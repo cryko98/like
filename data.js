@@ -10,10 +10,6 @@ window.SITE = {
 window.GALLERY = [
   { tab: "pfps", title: "the original", src: "assets/pfp.jpg" },
   { tab: "pfps", title: "thumbs up", src: "assets/thumbs-up.jpg" },
-  { tab: "memes", title: "thumbs up", src: "assets/classic.jpg" },
-  { tab: "memes", title: "welcome to the trenches", src: "assets/trenches.jpg" },
-  { tab: "memes", title: "lock in", src: "assets/lock-in.jpg" },
-  { tab: "memes", title: "mood.", src: "assets/mood.jpg" },
 ];
 
 // Little notes from dad shown next to the cat and in the bottom bar.
